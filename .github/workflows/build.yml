@@ -13,12 +13,12 @@ jobs:
     steps:
     - uses: actions/checkout@v6
 
-    - uses: cachix/install-nix-action@v31
+    - uses: actions/setup-go@v5
       with:
-        nix_path: nixpkgs=channel:nixos-unstable
+        go-version-file: backend/go.mod
 
-    - name: Build with Nix
-      run: nix build
+    - name: Build module
+      run: ./build.sh
 
     - name: Upload Artifact
       uses: actions/upload-artifact@v6
