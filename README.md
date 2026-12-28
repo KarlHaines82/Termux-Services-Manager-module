@@ -1,5 +1,7 @@
 # Termux Services Manager
 
+[![Build KernelSU/Apatch/Magisk Module](https://github.com/KarlHaines82/Termux-Services-Manager-module/actions/workflows/build.yml/badge.svg)](https://github.com/KarlHaines82/Termux-Services-Manager-module/actions/workflows/build.yml)
+
 A KernelSU, APatch, and Magisk module with a Material 3 WebUI for running and
 supervising Termux services on boot.
 
