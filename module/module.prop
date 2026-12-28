@@ -1,7 +1,7 @@
-id=ksu-webui-module-template
-name=KernelSU/Apatch/Magisk WebUI Module Template
+id=termux-services-manager
+name=Termux Services Manager
 version=v1.0.0
 versionCode=1
-author=barsikus007
-description=A template for creating KernelSU/Apatch/Magisk modules with WebUI
-updateJson=https://github.com/barsikus007/ksu-webui-module-template/releases/latest/download/update.json
+author=KarlHaines82
+description=Run and supervise Termux services, proot-distro commands, and cron jobs on boot with a Material WebUI
+updateJson=https://github.com/KarlHaines82/Termux-Services-Manager-module/releases/latest/download/update.json

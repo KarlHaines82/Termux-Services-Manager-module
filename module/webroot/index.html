@@ -1,92 +1,107 @@
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sample WebUI</title>
-  <!-- Window Safe Area Insets -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Termux Services</title>
+  <!-- Window Safe Area Insets (provided by KernelSU/APatch/Magisk WebUI) -->
   <link rel="stylesheet" type="text/css" href="https://mui.kernelsu.org/internal/insets.css" />
-  <!-- App Theme which the user has currently selected -->
+  <!-- App Theme selected by the user in the module manager -->
   <link rel="stylesheet" type="text/css" href="https://mui.kernelsu.org/internal/colors.css" />
-  <!-- Your styles -->
-  <!-- <link rel="stylesheet" type="text/css" href="styles.css" /> -->
-  <style>
-    body {
-      padding-top: var(--window-inset-top);
-      padding-bottom: var(--window-inset-bottom);
-      background-color: var(--background);
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .card {
-      padding: 16px;
-      background-color: var(--surfaceContainer);
-      border-radius: 20px;
-    }
-
-    * {
-      color: var(--inverseSurface);
-    }
-
-    h1,
-    h2,
-    h3,
-    h4,
-    h5,
-    h6 {
-      margin: 0 0 8px 0;
-      padding: 0;
-    }
-  </style>
-  <!-- <script src="index.js"></script> -->
-  <script>
-    // TODO: somehow load it from filesystem
-    const moduleId = "ksu-webui-module-template";
-    document.addEventListener("DOMContentLoaded", function () {
-      const deviceName = ksu.exec("getprop ro.product.model");
-    });
-    const isParamExist = (paramPath, param) => {
-      return !!+ksu.exec(`[ -f ${paramPath}/${param} ] && echo 1 || echo 0`);
-    };
-    const getParam = (paramPath, param) => {
-      return ksu.exec(`cat ${paramPath}/${param}`);
-    };
-    const setParam = (paramPath, param, value) => {
-      ksu.exec(`echo ${value} > ${paramPath}/${param}`);
-    };
-    const getModuleInfo = (param) => {
-      return ksu.exec(`grep '${param}=' '/data/adb/modules/${moduleId}/module.prop' | sed 's/${param}=//g'`);
-    };
-    const getHeaderText = () => {
-      return `${getModuleInfo("name")} ${getModuleInfo("version")}`;
-    };
-    const getBright = () => {
-      return +getParam("/sys/class/backlight/panel0-backlight", "brightness");
-    };
-    // setTimeout(() => {
-    //   ksu.toast("forced reloaded " + Date.now());
-    //   window.location.reload();
-    // }, 2000);
-    ksu.toast("page loaded " + Date.now());
-  </script>
-
+  <link rel="stylesheet" type="text/css" href="styles.css" />
 </head>
 
 <body>
-  <header>
-    <span>modulename moduleversion</span>
-  </header>
-  <div class="card">
-    <h3>Device Info:</h3>
-    <span id="deviceName"></span>
+  <div class="app">
+    <header class="top-bar">
+      <div class="title-wrap">
+        <h1>Termux Services</h1>
+        <div class="subtitle" id="subtitle">Connecting…</div>
+      </div>
+      <button class="icon-button" id="refreshButton" title="Refresh" aria-label="Refresh">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.1A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35Z" />
+        </svg>
+      </button>
+    </header>
+
+    <div id="banners" class="banners"></div>
+
+    <nav class="tab-bar" role="tablist" aria-label="Sections">
+      <button class="tab active" data-tab="services" role="tab" aria-selected="true">Services</button>
+      <button class="tab" data-tab="distros" role="tab" aria-selected="false">Distros</button>
+      <button class="tab" data-tab="cron" role="tab" aria-selected="false">Cron</button>
+      <button class="tab" data-tab="logs" role="tab" aria-selected="false">Logs</button>
+      <button class="tab" data-tab="settings" role="tab" aria-selected="false">Settings</button>
+    </nav>
+
+    <main id="main">
+      <section id="tab-services" class="tab-panel active" role="tabpanel">
+        <div id="servicesContent" class="stack"></div>
+      </section>
+
+      <section id="tab-distros" class="tab-panel" role="tabpanel">
+        <div id="distrosContent" class="stack"></div>
+      </section>
+
+      <section id="tab-cron" class="tab-panel" role="tabpanel">
+        <div id="cronStatusArea" class="stack"></div>
+        <div class="card" id="cronEditorCard" hidden>
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Crontab</h2>
+              <div class="card-subtitle" id="cronEditorHint">Runs as the Termux user. crond reloads changes automatically.</div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="cronText">Crontab entries</label>
+            <textarea id="cronText" class="mono" spellcheck="false" autocapitalize="off" autocomplete="off"
+              placeholder="0 4 * * * /data/data/com.termux/files/home/backup.sh"></textarea>
+          </div>
+          <div class="row wrap gap-sm cron-toolbar">
+            <button class="btn filled" id="cronSaveBtn">Save</button>
+            <button class="btn tonal" id="cronReloadBtn">Reload</button>
+            <button class="btn text" id="cronDefaultEnvBtn">Insert default environment</button>
+          </div>
+          <div id="cronPreview" class="cron-preview"></div>
+        </div>
+      </section>
+
+      <section id="tab-logs" class="tab-panel" role="tabpanel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Logs</h2>
+              <div class="card-subtitle" id="logsMeta">Select a log to view.</div>
+            </div>
+            <button class="btn tonal small" id="logsRefreshBtn">Refresh</button>
+          </div>
+          <div class="field">
+            <label for="logsTarget">Log target</label>
+            <select id="logsTarget"></select>
+          </div>
+          <pre id="logsContent" class="log-view">Select a log to view.</pre>
+        </div>
+      </section>
+
+      <section id="tab-settings" class="tab-panel" role="tabpanel">
+        <div id="settingsContent" class="stack"></div>
+      </section>
+    </main>
+
+    <button id="fab" class="fab" title="Add service" aria-label="Add service">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z" />
+      </svg>
+    </button>
   </div>
 
-  <div class="card" onclick="window.location.reload();">
-    <h4>force reload</h4>
-  </div>
+  <div id="dialogRoot"></div>
+  <div id="snackbar" class="snackbar" role="status" aria-live="polite"></div>
 
+  <script src="app.js"></script>
 </body>
 
 </html>
